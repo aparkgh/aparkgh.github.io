@@ -218,7 +218,7 @@ table { min-width: 900px; }
 .prod-head::after { content: "⠿"; margin-left: auto; color: var(--muted); font-size: 18px; line-height: 1; }
 .panel.dragging { opacity: 0.45; }
 .col.dropping { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 14px; }
-@media (min-width: 900px) { .col { min-height: 120px; } }
+@media (min-width: 900px) { .col { min-height: 120px; scrollbar-width: none; } .col::-webkit-scrollbar { display: none; } }
 .cmd { margin: 10px 0 0; padding: 10px 12px; background: var(--field); border-radius: 10px; color: var(--ink); font: 13px/1.5 var(--f-mono); white-space: pre-wrap; user-select: all; overflow-wrap: anywhere; }
 
 /* Password gate */
