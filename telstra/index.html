@@ -315,6 +315,8 @@ function startApp() {
     var e = parseYmd(ends);
     return e ? e.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '';
   }
+  /* total saved over the life of the discount: dollars off per month x number of months */
+  function totalSaved(r) { return Math.round((Number(r.amount) || 0) * (Number(r.months) || 0) * 100) / 100; }
   function isExpired(r) { var d = daysLeft(r.ends); return d !== null && d < 0; }
   function money(n) { n = Number(n) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(2); }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
@@ -396,7 +398,7 @@ function startApp() {
       var total = 0;
       var prows = planNames(p).map(function (name) {
         var offers = inProd.filter(function (r) { return hasItem(r.plans, name); })
-          .sort(function (a, b) { return (Number(b.amount) || 0) - (Number(a.amount) || 0); });
+          .sort(function (a, b) { return totalSaved(b) - totalSaved(a) || b.amount - a.amount; });
         total += offers.length;
         if (!offers.length) {
           return h('div', { class: 'prow empty' }, h('div', { class: 'pname', text: name }), h('p', { class: 'none', text: 'No discount for this customer' }));
