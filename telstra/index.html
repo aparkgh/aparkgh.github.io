@@ -213,6 +213,12 @@ table { min-width: 900px; }
 .btn.sm { padding: 6px 12px; font-size: 13px; }
 .srcnote { margin: 8px 2px 0; font-size: 13px; color: var(--warn); }
 .srcnote:empty { display: none; }
+/* Draggable panels */
+.prod-head { cursor: grab; user-select: none; }
+.prod-head::after { content: "⠿"; margin-left: auto; color: var(--muted); font-size: 18px; line-height: 1; }
+.panel.dragging { opacity: 0.45; }
+.col.dropping { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 14px; }
+@media (min-width: 900px) { .col { min-height: 120px; } }
 .cmd { margin: 10px 0 0; padding: 10px 12px; background: var(--field); border-radius: 10px; color: var(--ink); font: 13px/1.5 var(--f-mono); white-space: pre-wrap; user-select: all; overflow-wrap: anywhere; }
 
 /* Password gate */
@@ -393,6 +399,7 @@ function startApp() {
       ', ' + plural(live.length, 'offer') + ' apply.');
 
     var cols = [h('div', { class: 'col' }), h('div', { class: 'col' })];
+    panels = {};
     PRODUCTS.forEach(function (p) {
       var inProd = live.filter(function (r) { return hasItem(r.products, p); });
       var total = 0;
@@ -406,11 +413,61 @@ function startApp() {
         return h('div', { class: 'prow' }, h('div', { class: 'pname', text: name }),
           h('ul', { class: 'offers' }, offers.map(function (r, i) { return offerItem(r, offers.length > 1 && i === 0); })));
       });
-      cols[p === 'Mobile' ? 0 : 1].append(h('section', { class: 'panel', 'aria-label': PRODUCT_TITLES[p] },
-        h('div', { class: 'prod-head' }, h('h2', { text: PRODUCT_TITLES[p] }), h('span', { class: 'count', text: plural(total, 'offer') })),
-        prows));
+      var head = h('div', { class: 'prod-head', draggable: 'true', title: 'Drag to move' }, h('h2', { text: PRODUCT_TITLES[p] }), h('span', { class: 'count', text: plural(total, 'offer') }));
+      var panel = h('section', { class: 'panel', 'data-p': p, 'aria-label': PRODUCT_TITLES[p] }, head, prows);
+      panels[p] = panel;
+      head.addEventListener('dragstart', function (e) {
+        dragged = p; panel.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', p); e.dataTransfer.setDragImage(panel, 20, 20); } catch (x) {}
+      });
+      head.addEventListener('dragend', function () {
+        dragged = null; panel.classList.remove('dragging');
+        Array.prototype.forEach.call(document.querySelectorAll('.col.dropping'), function (c) { c.classList.remove('dropping'); });
+      });
+    });
+    var layout = loadLayout();
+    [layout.left, layout.right].forEach(function (names, i) {
+      names.forEach(function (n) { if (panels[n]) cols[i].append(panels[n]); });
+      cols[i].setAttribute('data-side', i ? 'right' : 'left');
+      cols[i].addEventListener('dragover', function (e) {
+        if (!dragged) return;
+        e.preventDefault();
+        cols[0].classList.toggle('dropping', cols[0] === cols[i]);
+        cols[1].classList.toggle('dropping', cols[1] === cols[i]);
+        var after = null, best = -Infinity;
+        Array.prototype.forEach.call(cols[i].querySelectorAll('.panel:not(.dragging)'), function (el) {
+          var r = el.getBoundingClientRect(), off = e.clientY - r.top - r.height / 2;
+          if (off < 0 && off > best) { best = off; after = el; }
+        });
+        var me = panels[dragged];
+        if (after) { if (me.nextSibling !== after || me.parentNode !== cols[i]) cols[i].insertBefore(me, after); }
+        else if (cols[i].lastChild !== me) cols[i].append(me);
+      });
+      cols[i].addEventListener('drop', function (e) {
+        e.preventDefault();
+        saveLayout(cols);
+      });
     });
     box.append(cols[0], cols[1]);
+  }
+
+  var panels = {}, dragged = null;
+  var LAYOUT_KEY = 'promoboard-layout';
+  function loadLayout() {
+    var d = { left: ['Mobile', 'Data'], right: ['Internet'] };
+    try {
+      var s = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+      if (s && Array.isArray(s.left) && Array.isArray(s.right)) {
+        var all = s.left.concat(s.right);
+        if (all.length === PRODUCTS.length && PRODUCTS.every(function (p) { return all.indexOf(p) >= 0; })) return s;
+      }
+    } catch (e) {}
+    return d;
+  }
+  function saveLayout(cols) {
+    function names(c) { return Array.prototype.map.call(c.querySelectorAll('.panel'), function (el) { return el.getAttribute('data-p'); }); }
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ left: names(cols[0]), right: names(cols[1]) })); } catch (e) {}
   }
 
   function syncSeg() {
