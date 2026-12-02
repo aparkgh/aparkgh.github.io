@@ -8,9 +8,7 @@ HELLO,15,12,Internet,"NBN Premium, NBN Ultimate, NBN Ultrafast",Any,Any,,
 STUDENT1,19,12,Mobile,"Basic, Essential, Premium",Any,Any,,Student
 STUDENT1,13,12,Data,"Small, Medium",Any,Any,,Student
 TRAVEL,5,6,Data,"Small, Medium",Any,Any,,
-GWSNSW,40,6,Internet,5G Basic,Any,Any,28-12-2026,
-GWSNSW,50,6,Internet,5G Essential,Any,Any,28-12-2026,
-GWSNSW,65,6,Internet,5G Premium,Any,Any,28-12-2026,
+GWSNSW,30,6,Internet,"5G Basic, 5G Essential, 5G Premium",Any,Any,28-12-2026,
 N/A,10,12,Mobile,"Basic, Premium, Essential",Any,Any,28-12-2026,
 N/A,5,12,Mobile,Bundle,Any,Any,28-12-2026,
 N/A,10,12,Internet,"NBN Premium, NBN Ultimate, NBN Ultrafast",Any,New,28-12-2026,
